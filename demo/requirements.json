@@ -1,0 +1,28 @@
+[
+  {
+    "id": "REQ-TOTAL",
+    "description": "The order calculator sums non-negative item prices; an empty order totals zero.",
+    "application": "python-order",
+    "examples": [
+      {"id": "ORDER-01", "suite": "functional", "input": {"prices": [2, 3, 5]}, "expected": {"total": 10}},
+      {"id": "ORDER-02", "suite": "regression", "input": {"prices": []}, "expected": {"total": 0}}
+    ]
+  },
+  {
+    "id": "REQ-VALIDATION",
+    "description": "The order calculator rejects negative prices.",
+    "application": "python-order",
+    "examples": [
+      {"id": "ORDER-03", "suite": "regression", "input": {"prices": [-1]}, "expected": {"error": "negative price"}}
+    ]
+  },
+  {
+    "id": "REQ-ACCESS",
+    "description": "Only active accounts may access the service.",
+    "application": "node-access",
+    "examples": [
+      {"id": "ACCESS-01", "suite": "functional", "input": {"active": true}, "expected": {"allowed": true}},
+      {"id": "ACCESS-02", "suite": "regression", "input": {"active": false}, "expected": {"allowed": false}}
+    ]
+  }
+]
