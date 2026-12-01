@@ -3,7 +3,10 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import hashlib
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -130,6 +133,9 @@ def execute(pack, config, directory, workers=4, timeout=5):
         raise ValueError("case pack must contain requirements and cases lists")
     # Revalidate a case pack, including traceability and duplicate identifiers.
     validated = make_cases(pack["requirements"], pack["cases"])
+    for supplied, case in zip(pack["cases"], validated["cases"]):
+        if supplied.get("application") != case["application"]:
+            raise ValueError(f"{case['id']}: application does not match requirement")
     if not isinstance(config, dict) or not isinstance(config.get("applications"), dict):
         raise ValueError("config must contain an applications object")
     applications = config["applications"]
@@ -137,7 +143,7 @@ def execute(pack, config, directory, workers=4, timeout=5):
         nonempty(name, "application id")
         if not isinstance(command, list) or not command or any(not isinstance(arg, str) or not arg for arg in command):
             raise ValueError(f"{name}: command must be a non-empty array of strings")
-    if workers < 1 or timeout <= 0:
+    if workers < 1 or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("workers and timeout must be positive")
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(lambda case: run_case(case, applications, directory, timeout), validated["cases"]))
@@ -151,7 +157,12 @@ def execute(pack, config, directory, workers=4, timeout=5):
                          "remediation": "Add reviewed cases for this requirement." if not linked else None})
     counts = {status: sum(result["status"] == status for result in results)
               for status in ("passed", "failed", "error")}
-    return {"summary": {"requirements": len(coverage),
+    digest = hashlib.sha256(json.dumps(validated, sort_keys=True, ensure_ascii=False,
+                                       allow_nan=False).encode("utf-8")).hexdigest()
+    return {"execution": {"timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                          "case_pack_sha256": digest, "applications": applications,
+                          "workers": workers, "timeout_seconds": timeout},
+            "summary": {"requirements": len(coverage),
                         "requirements_with_cases": sum(item["case_count"] > 0 for item in coverage),
                         "requirements_passing": sum(item["status"] == "passed" for item in coverage),
                         "cases": len(results), **counts},
