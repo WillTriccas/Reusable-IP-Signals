@@ -1,0 +1,22 @@
+{
+  "service": "portal",
+  "components": [
+    {"name": "portal", "kind": "cloud", "depends_on": ["data", "gateway"]},
+    {"name": "data", "kind": "managed-platform", "depends_on": []},
+    {"name": "gateway", "kind": "on-premises", "depends_on": []}
+  ],
+  "safety": {
+    "allowed_targets": ["data", "gateway"],
+    "max_fault_duration": 5,
+    "max_load": 1.8
+  },
+  "scenario": {
+    "type": "fault",
+    "target": "gateway",
+    "start": 2,
+    "duration": 5,
+    "steps": 10,
+    "detection_delay": 1,
+    "remediation_delay": 2
+  }
+}
