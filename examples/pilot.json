@@ -1,0 +1,54 @@
+{
+  "tasks": [
+    {
+      "name": "Summarize routine material",
+      "value": 4,
+      "feasibility": 5,
+      "recurrence": 5,
+      "risk": 2,
+      "selected": true,
+      "data_class": "public",
+      "human_review": true
+    },
+    {
+      "name": "Draft recurring updates",
+      "value": 3,
+      "feasibility": 4,
+      "recurrence": 4,
+      "risk": 3,
+      "selected": false,
+      "data_class": "public",
+      "human_review": true
+    }
+  ],
+  "metrics": {
+    "eligible_participants": 10,
+    "active_participants": 8,
+    "attempts": 40,
+    "successful_attempts": 36,
+    "baseline_hours": 40,
+    "assisted_hours": 20,
+    "baseline_quality_rate": 0.8,
+    "pilot_quality_rate": 0.9,
+    "consumption_units": 100
+  },
+  "assumptions": {
+    "score_weights": {"value": 1, "feasibility": 1, "recurrence": 1, "risk": 1},
+    "cost_per_unit": 0.1,
+    "value_per_hour": 50,
+    "fixed_cost": 50
+  },
+  "controls": {
+    "max_task_risk": 3,
+    "allowed_data_classes": ["public"],
+    "require_human_review": true,
+    "max_consumption_units": 200,
+    "max_total_cost": 100
+  },
+  "scale_thresholds": {
+    "min_attempts": 30,
+    "min_adoption_rate": 0.6,
+    "min_success_rate": 0.8,
+    "min_quality_rate": 0.8
+  }
+}
