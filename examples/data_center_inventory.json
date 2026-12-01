@@ -1,0 +1,36 @@
+{
+  "infrastructure": [
+    {"id": "shared-compute", "location": "on_prem", "vcpu": 32, "memory_gb": 128, "storage_gb": 2000},
+    {"id": "legacy-host", "location": "on_prem", "vcpu": 16, "memory_gb": 64, "storage_gb": 1000},
+    {"id": "transfer-host", "location": "on_prem", "vcpu": 8, "memory_gb": 32, "storage_gb": 500},
+    {"id": "unused-host", "location": "on_prem", "vcpu": 4, "memory_gb": 16, "storage_gb": 200},
+    {"id": "cloud-service", "location": "cloud", "vcpu": 4, "memory_gb": 16, "storage_gb": 100}
+  ],
+  "applications": [
+    {
+      "id": "catalog", "name": "Catalog", "lifecycle": "active",
+      "cloud_ready": true, "modernize": true, "on_prem_required": false, "colocation_ready": true,
+      "infrastructure": ["shared-compute"], "dependencies": ["records"]
+    },
+    {
+      "id": "records", "name": "Records", "lifecycle": "active",
+      "cloud_ready": false, "modernize": false, "on_prem_required": true, "colocation_ready": false,
+      "infrastructure": ["shared-compute", "legacy-host"], "dependencies": ["archive"]
+    },
+    {
+      "id": "transfer", "name": "Transfer", "lifecycle": "active",
+      "cloud_ready": false, "modernize": false, "on_prem_required": false, "colocation_ready": true,
+      "infrastructure": ["transfer-host"], "dependencies": ["records"]
+    },
+    {
+      "id": "archive", "name": "Archive", "lifecycle": "retire",
+      "cloud_ready": false, "modernize": false, "on_prem_required": false, "colocation_ready": false,
+      "infrastructure": ["legacy-host"], "dependencies": []
+    },
+    {
+      "id": "portal", "name": "Portal", "lifecycle": "active",
+      "cloud_ready": true, "modernize": false, "on_prem_required": false, "colocation_ready": true,
+      "infrastructure": ["cloud-service"], "dependencies": ["catalog"]
+    }
+  ]
+}
