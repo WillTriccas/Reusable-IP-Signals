@@ -1,0 +1,16 @@
+[
+  {
+    "id": "ORDER-04",
+    "requirement_id": "REQ-TOTAL",
+    "suite": "functional",
+    "input": {"prices": [0]},
+    "expected": {"total": 0}
+  },
+  {
+    "id": "ACCESS-03",
+    "requirement_id": "REQ-ACCESS",
+    "suite": "functional",
+    "input": {},
+    "expected": {"allowed": false}
+  }
+]

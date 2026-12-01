@@ -1,0 +1,6 @@
+{
+  "applications": {
+    "python-order": ["python3", "order.py"],
+    "node-access": ["node", "access.js"]
+  }
+}
