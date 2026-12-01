@@ -119,7 +119,10 @@ def decide(app):
         selected = "retain"
         reason = "Neither cloud nor colocation readiness is established."
     return {"id": app["id"], "name": app["name"], "path": selected,
-            "reason": reason, "options": options}
+            "reason": reason,
+            "evidence": {key: app[key] for key in
+                         ("lifecycle", "cloud_ready", "modernize", "on_prem_required", "colocation_ready")},
+            "options": options}
 
 
 def assess(inventory):

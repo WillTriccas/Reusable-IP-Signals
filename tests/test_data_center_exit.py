@@ -2,6 +2,7 @@ import copy
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,6 +24,7 @@ class AssessmentTests(unittest.TestCase):
              "archive": "retire", "portal": "migrate_cloud"},
         )
         self.assertTrue(all(item["reason"] and item["infrastructure"] for item in decisions.values()))
+        self.assertTrue(decisions["records"]["evidence"]["on_prem_required"])
         self.assertTrue(next(o for o in decisions["catalog"]["options"] if o["path"] == "migrate_cloud")["eligible"])
         self.assertFalse(next(o for o in decisions["records"]["options"] if o["path"] == "migrate_cloud")["eligible"])
         app = self.inventory["applications"][1]
@@ -83,6 +85,11 @@ class AssessmentTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(cli), str(ROOT / "examples/data_center_inventory.json")],
                                 capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(result.stdout), assess(self.inventory))
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "report.json"
+            subprocess.run([sys.executable, str(cli), str(ROOT / "examples/data_center_inventory.json"),
+                            "-o", str(output)], capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(output.read_text()), assess(self.inventory))
         bad = subprocess.run([sys.executable, str(cli), "/nonexistent/inventory.json"],
                              capture_output=True, text=True)
         self.assertEqual(bad.returncode, 2)
