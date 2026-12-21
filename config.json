@@ -1,0 +1,21 @@
+{
+  "models": {
+    "model-original": "synthetic-v1",
+    "model-replacement": "synthetic-v2",
+    "model-backup": "synthetic-v2"
+  },
+  "aliases": {
+    "primary": "model-original",
+    "replacement": "model-replacement",
+    "backup": "model-backup"
+  },
+  "policies": {
+    "standard": ["primary", "backup"],
+    "substituted": ["replacement", "backup"]
+  },
+  "scenarios": {
+    "normal": {"policy": "standard"},
+    "substitution": {"policy": "substituted"},
+    "outage-fallback": {"policy": "standard", "unavailable": ["model-original"]}
+  }
+}

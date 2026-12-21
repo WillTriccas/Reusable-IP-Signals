@@ -1,0 +1,27 @@
+[
+  {
+    "id": "billing-refund",
+    "input": "Please review my refund request.",
+    "expected": {"category": "billing", "action": "review_charge"}
+  },
+  {
+    "id": "billing-charge",
+    "input": "There is a charge on my account.",
+    "expected": {"category": "billing", "action": "review_charge"}
+  },
+  {
+    "id": "technical-error",
+    "input": "I see an error when I sign in.",
+    "expected": {"category": "technical", "action": "troubleshoot"}
+  },
+  {
+    "id": "technical-broken",
+    "input": "The search feature is broken.",
+    "expected": {"category": "technical", "action": "troubleshoot"}
+  },
+  {
+    "id": "general-information",
+    "input": "Where can I find the documentation?",
+    "expected": {"category": "general", "action": "provide_information"}
+  }
+]
