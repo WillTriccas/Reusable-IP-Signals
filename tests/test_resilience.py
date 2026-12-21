@@ -2,6 +2,7 @@ import copy
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -91,6 +92,17 @@ class ResilienceTests(unittest.TestCase):
                                  capture_output=True, text=True, check=False)
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("unknown scenario", invalid.stderr)
+        self.config["scenarios"]["down"] = {
+            "policy": "standard", "unavailable": ["model-original", "model-backup"]
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            path.write_text(json.dumps(self.config), encoding="utf-8")
+            failure = subprocess.run(command + ["--config", str(path), "--scenario", "down"],
+                                     capture_output=True, text=True, check=False)
+        self.assertEqual(failure.returncode, 1, failure.stderr)
+        self.assertEqual(json.loads(failure.stdout.splitlines()[-1]),
+                         {"summary": {"checks": len(self.dataset), "failures": len(self.dataset)}})
 
 
 if __name__ == "__main__":
